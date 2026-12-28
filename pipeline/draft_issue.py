@@ -8,7 +8,7 @@ write the intro. Pipeline-drafts-you-trim by design — your taste is the point.
 
     python draft_issue.py                      # draft current month from ../data.json
     python draft_issue.py --month 2026-06      # specific month label
-    python draft_issue.py --pick 10            # shortlist size (default 8)
+    python draft_issue.py --cells 8 --atoms 4  # maximum papers per track
     PERPLEXITY_API_KEY=... python draft_issue.py --llm   # LLM-written "why" lines
 
 Writes ../issues/<YYYY-MM>.draft.json. Review it, edit the `why` lines +

@@ -12,6 +12,10 @@ No backend, no build step, no JS framework:
 | `pipeline/config.json` | (optional) override `sectors` + `region` |
 | `.github/workflows/refresh.yml` | weekly GitHub Action that reruns the pipeline and commits the fresh `data.json` |
 
+## Try the dashboard locally
+
+Open a terminal in this folder and run `python -m http.server 8000 --bind 127.0.0.1`. Open [the radar](http://127.0.0.1:8000/radar.html) or [the monthly digest](http://127.0.0.1:8000/papers.html). Both pages fetch their data from the local server. Opening the HTML directly can block those requests. No API key is needed to explore the saved data. Press Ctrl+C to stop the server.
+
 ## Add it to a site (e.g. ahammadshibil.com)
 
 Drop both files in the same directory and link to it:
@@ -35,10 +39,10 @@ To embed inside an existing page instead of linking out, use an iframe:
 ```bash
 export PERPLEXITY_API_KEY=...        # the only dependency
 python pipeline/refresh.py           # full refresh → data.json
-python pipeline/refresh.py --section research --days 14   # one section, wider window
+python pipeline/refresh.py --section research --days 60   # one section, wider window
 ```
 
-`refresh.py` queries Perplexity Sonar Pro across the sectors and writes the exact schema the dashboard reads. Python 3.8+, **standard library only** — no pip install. Every prompt is founder-framed: it reports the breakthrough *and the commercialization gap* (the white space you could fill), the competition map, funding flows, and the build openings policy creates.
+`refresh.py` gets the papers and links from OpenAlex using a research window of at least 45 days. The research section can run without a key. A full refresh uses Perplexity for commentary and the other sections. Python 3.8+ and the standard library are enough.
 
 **Auto-refresh:** `.github/workflows/refresh.yml` runs it weekly and commits the new `data.json`. Add a `PERPLEXITY_API_KEY` repo secret (Settings → Secrets and variables → Actions) and it's hands-off. Trigger manually any time from the Actions tab.
 
@@ -57,13 +61,14 @@ firehose; this is the hand-picked issue. Pipeline-drafts-you-trim:
 # 1. Draft a high-quality candidate pool. --fresh pulls straight from
 #    OpenAlex across frontier wheelhouse queries, ranked by venue
 #    (Nature/Science/Cell…) + recency, reviews/case-reports excluded:
-python pipeline/draft_issue.py --fresh --month 2026-06 --pick 12
+python pipeline/draft_issue.py --fresh --month 2026-06 --cells 8 --atoms 4
 #    (or drop --fresh to draft from the radar's sector feed in data.json)
 #    optional: PERPLEXITY_API_KEY=... python pipeline/draft_issue.py --fresh --llm
-#    → writes issues/2026-06.draft.json — every paper a real DOI
+#    → writes issues/2026-06.draft.json with up to 8 Cells and 4 Atoms papers
 # 2. Trim it: keep what excited you (picked:false to drop), rewrite each
 #    `why` line + the `intro` in your own voice.
-# 3. Publish: rename to issues/2026-06.json, add "2026-06" to issues/index.json.
+# 3. Use a new month for publication. Keep the bundled 2026-06 issue intact.
+#    Rename the draft to issues/YYYY-MM.json and add "YYYY-MM" to issues/index.json.
 ```
 
 Then it appears on **two surfaces from the one issue file**:

@@ -181,7 +181,7 @@ function renderKPIs(){
 function viewResearch(){
   const doms = filteredResearch();
   const allDomains = [...new Set((DATA.research||[]).map(d=>d.name))];
-  const allTrls = [...new Set((DATA.research||[]).flatMap(d=>(d.breakthroughs||[]).map(b=>String(b.trl))))].filter(Boolean).sort();
+  const allTrls = [...new Set((DATA.research||[]).flatMap(d=>(d.breakthroughs||[]).map(b=>String(b.trl ?? ""))))].filter(Boolean).sort();
   const totalBt = doms.reduce((s,d)=>s+d.breakthroughs.length,0);
   const filters = `
     <div class="filters">
@@ -189,7 +189,7 @@ function viewResearch(){
         <option value="all">All Domains</option>
         ${allDomains.map(d=>`<option value="${esc(d)}" ${F.domain===d?"selected":""}>${esc(d)}</option>`).join("")}
       </select>
-      <select id="fTrl">
+      <select id="fTrl" ${allTrls.length ? "" : "hidden"}>
         <option value="all">All TRL</option>
         ${allTrls.map(t=>`<option value="${esc(t)}" ${F.trl===t?"selected":""}>TRL ${esc(t)}</option>`).join("")}
       </select>
@@ -202,7 +202,7 @@ function viewResearch(){
     const inN = dom.breakthroughs.filter(b=>b.india_connection).length;
     const items = dom.breakthroughs.map(b => `
       <div class="item">
-        <div class="t">${esc(b.title)}</div>
+        <div class="t">${/^https?:\/\//i.test(b.link) ? `<a href="${esc(b.link)}" target="_blank" rel="noopener">${esc(b.title)} ↗</a>` : esc(b.title)}</div>
         <div class="meta">${esc(b.institution||"")}${b.field?" · "+esc(b.field):""}${b.date?" · "+esc(b.date):""}</div>
         <div>${b.trl?`<span class="chip trl">TRL ${esc(b.trl)}</span>`:""}${b.india_connection?`<span class="chip in">India</span>`:""}${b.arxiv_id?`<span class="chip">arXiv ${esc(b.arxiv_id)}</span>`:""}</div>
         <div class="body">${esc(b.key_breakthrough||"")}</div>
@@ -211,7 +211,7 @@ function viewResearch(){
     return `
       <div class="card">
         <div class="card-head"><h3>${esc(dom.name)}</h3><div class="num">${dom.breakthroughs.length}</div></div>
-        <div class="trl">TRL: <b>${trls.join(", ")||"—"}</b></div>
+        ${trls.length ? `<div class="trl">TRL: <b>${trls.map(esc).join(", ")}</b></div>` : ""}
         <div class="labs">Labs: ${labs.slice(0,4).map(esc).join(" · ")}${labs.length>4?" · +"+(labs.length-4):""}</div>
         ${inN?`<span class="badge">IN ${inN}</span>`:""}
         <button class="expand" data-exp="${di}">Show ${dom.breakthroughs.length} breakthroughs ▾</button>
@@ -261,7 +261,7 @@ function viewFunding(){
   const max = sectors[0]?.[1]||1;
   const bars = sectors.map(([k,v])=>`
     <div class="row" style="display:flex;align-items:center;gap:12px">
-      <div style="flex:0 0 200px">${esc(k)}</div>
+      <div style="flex:0 0 min(200px,45%);overflow-wrap:anywhere">${esc(k)}</div>
       <div style="flex:1;background:var(--panel2);border-radius:6px;height:10px;overflow:hidden"><div style="height:100%;width:${(v/max*100).toFixed(1)}%;background:var(--accent)"></div></div>
       <div class="amt" style="flex:0 0 70px;text-align:right">${fmtMoney(v)}</div>
     </div>`).join("");
