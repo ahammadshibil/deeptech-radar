@@ -92,9 +92,9 @@ def extract_json(text: str):
 
 SYSTEM = (
     "You are a research analyst mapping the frontier of deep tech for FOUNDERS deciding what to build. "
-    "You report what is actually happening — real breakthroughs, real companies, real funding — and you "
-    "highlight the gap between what research has proven and what has been commercialized (the white space "
-    "a founder could fill). Return ONLY valid JSON, no prose. Never fabricate; if a field is unknown, use null."
+    "Separate measured results, company claims and open questions. Count duplicate coverage of a round once. "
+    "Funding alone proves no technical result. Only name founders when their role is explicit. "
+    "An incomplete search cannot establish that no competitors exist. Return only JSON. Use null for unknowns."
 )
 
 
@@ -115,8 +115,8 @@ def fetch_research(days):
         if API_KEY and ab:
             try:
                 p = (f"Paper: {w['title']}\nAbstract: {ab[:500]}\n\n"
-                     "One line: why should a deep-tech builder care? The white space it opens "
-                     "or the thing it makes newly possible. Under 30 words, declarative, no hype.")
+                     "In one line, state what was measured and one condition that still has to hold "
+                     "for the result to matter in a working product. Under 30 words, declarative, no hype.")
                 return ask(p, SYSTEM, 0.3).strip().strip('"')
             except Exception:
                 pass
@@ -206,9 +206,9 @@ def fetch_policies(days):
 
 def fetch_top10(days):
     prompt = (
-        f"Name the 10 highest-signal deep-tech BUILD opportunities right now — spaces where research is proven "
-        f"but commercialization is thin (white space), ranked by signal strength. Return JSON array of exactly 10; each:\n"
-        '{"rank": int, "name": str, "thesis": "why now + the white space", "market_size_2035": "e.g. $40B", '
+        f"Identify up to 10 deep-tech opportunities with a specific reported result. "
+        f"Compare with the strongest improving alternative and name the largest uncertainty. Return an array, fewer when evidence is thin. Each item has\n"
+        '{"rank": int, "name": str, "thesis": "why now, change for the user, what remains unproven", "market_size_2035": "supported estimate or null", '
         '"signal_strength": "High/Medium + 1 line", "geographic_hubs": [str], '
         f'"india_readiness": "how ready is {REGION} to build this"}}'
     )

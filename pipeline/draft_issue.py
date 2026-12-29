@@ -47,7 +47,7 @@ def _why_llm(bt):
     prompt = (
         f"Paper: {bt.get('title')}\nInstitution: {bt.get('institution')}\n"
         f"Field: {bt.get('field')}\nWhat was shown: {bt.get('key_breakthrough')}\n\n"
-        "Write the one-line 'why this is exciting' take."
+        "In one line, distinguish the result from what it might unlock if it holds up."
     )
     try:
         payload = json.dumps({
@@ -170,7 +170,7 @@ def main():
             "title": bt.get("title"),
             "authors": bt.get("authors") or [],
             "institution": bt.get("institution"),
-            "venue": bt.get("venue"),          # journal — a strong "exciting" signal
+            "venue": bt.get("venue"),          # source metadata only
             "citations": bt.get("citations"),
             "domain": bt.get("domain"),
             "field": bt.get("field"),

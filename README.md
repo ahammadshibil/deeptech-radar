@@ -59,8 +59,8 @@ firehose; this is the hand-picked issue. Pipeline-drafts-you-trim:
 
 ```bash
 # 1. Draft a high-quality candidate pool. --fresh pulls straight from
-#    OpenAlex across frontier wheelhouse queries, ranked by venue
-#    (Nature/Science/Cell…) + recency, reviews/case-reports excluded:
+#    OpenAlex across frontier wheelhouse queries, ranked by recency
+#    and availability of an abstract. Venue and citations are context.
 python pipeline/draft_issue.py --fresh --month 2026-06 --cells 8 --atoms 4
 #    (or drop --fresh to draft from the radar's sector feed in data.json)
 #    optional: PERPLEXITY_API_KEY=... python pipeline/draft_issue.py --fresh --llm

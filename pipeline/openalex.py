@@ -42,32 +42,14 @@ def _link(w):
 # real-but-junk records ("Lee Sharks", "The First Waters", etc).
 _JUNK_HOSTS = ("zenodo", "figshare", "ssrn", "preprints.org", "researchsquare", "osf.io", "authorea")
 
-# Top-tier venues get a big quality boost so genuine breakthroughs float
-# above the long tail of fine-but-forgettable papers. Substring match on
-# the venue name (case-insensitive).
-_TOP_VENUES = (
-    "nature", "science", "cell", "pnas", "proceedings of the national academy",
-    "physical review letters", "physical review x", "joule", "matter", "chem",
-    "journal of the american chemical society", "angewandte", "advanced materials",
-    "nature communications", "science advances", "nature methods", "nature biotechnology",
-    "nature medicine", "nature materials", "nature physics", "nature photonics",
-    "nature nanotechnology", "nature energy", "nature chemistry", "nature machine intelligence",
-    "lancet", "nejm", "new england journal", "immunity", "neuron", "molecular cell",
-)
+# Journal names and citation counts are context, not estimates of impact.
+
 # Titles that signal a non-breakthrough (reviews, opinion, clinical anecdotes).
 _NON_BREAKTHROUGH = (
     "review", "survey", "case report", "a case of", "perspective", "commentary",
     "editorial", "viewpoint", "meta-analysis", "systematic review", "scoping review",
     "bibliometric", "overview of", "mini-review", "tutorial",
 )
-
-
-def _venue_boost(venue):
-    v = (venue or "").lower()
-    for t in _TOP_VENUES:
-        if t in v:
-            return 10.0
-    return 0.0
 
 
 def _is_non_breakthrough(title, w):
@@ -116,15 +98,12 @@ def recent_works(query, since_days=45, n=6, mailto=MAILTO, min_pool=50):
             if insts:
                 inst = insts[0].get("display_name", "")
                 break
-        # Quality gate: must have a real institution + a real venue, and not
-        # be a deposit-mill record.
+        # An early paper may lack affiliation metadata. Require a traceable record.
         loc = w.get("primary_location") or {}
         src = (loc.get("source") or {})
         venue = (src.get("display_name") or "")
         host = (src.get("host_organization_name") or "") + " " + venue + " " + (w.get("doi") or "")
-        if not inst:
-            continue
-        if not venue:
+        if not w.get("title") or not _link(w) or w.get("is_retracted"):
             continue
         if any(j in host.lower() for j in _JUNK_HOSTS):
             continue
@@ -132,15 +111,14 @@ def recent_works(query, since_days=45, n=6, mailto=MAILTO, min_pool=50):
             continue
         if _is_non_breakthrough(w.get("title"), w):
             continue  # drop reviews / case reports / editorials
-        # Quality score: top venue dominates, then citation traction, then
-        # recency. Surfaces genuine breakthroughs over the competent long tail.
+        # Prioritise recent work with a readable abstract. Keep query order on ties.
         cites = w.get("cited_by_count", 0) or 0
         days_old = 999
         try:
             days_old = (datetime.now(timezone.utc) - datetime.fromisoformat(w["publication_date"]).replace(tzinfo=timezone.utc)).days
         except Exception:
             pass
-        score = _venue_boost(venue) + min(cites, 20) * 0.4 + max(0, 90 - days_old) / 30
+        score = int(bool(w.get("abstract_inverted_index"))) + max(0, 90 - max(0, days_old)) / 30
         out.append({
             "_score": score,
             "venue": venue,
